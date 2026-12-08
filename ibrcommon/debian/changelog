@@ -1,3 +1,9 @@
+ibrcommon (1.2.0) UNRELEASED; urgency=medium
+
+  * Development revision
+
+ -- Johannes Morgenroth <morgenroth@ibr.cs.tu-bs.de>  Tue, 08 Dec 2026 08:51:05 +0000
+
 ibrcommon (1.1.0) stable; urgency=medium
 
   * Fix linux-compile.sh and update documentation
