@@ -4,7 +4,7 @@ set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/release-common.sh"
 
 if [ "$#" -ne 2 ]; then
-    echo "Usage: $0 RELEASE_VERSION BASE_TAG" >&2
+    echo "Usage: $0 RELEASE_VERSION BASE_TAG_OR_COMMIT" >&2
     exit 1
 fi
 
@@ -17,11 +17,19 @@ check_version "$version"
 if [ -n "$(git status --porcelain --untracked-files=normal)" ]; then
     fail "The working tree and index must be clean."
 fi
-if ! git rev-parse --verify --quiet "refs/tags/${baseline}^{commit}" >/dev/null; then
-    fail "Baseline is not a tag pointing to a commit: $baseline"
+if baseline_commit=$(git rev-parse --verify --quiet "refs/tags/${baseline}^{commit}"); then
+    :
+elif [[ $baseline =~ ^[0-9a-fA-F]{4,64}$ ]]; then
+    baseline_commit=$(git rev-parse --disambiguate="$baseline")
+    if [[ ! $baseline_commit =~ ^[0-9a-f]+$ ]] ||
+       [ "$(git cat-file -t "$baseline_commit")" != commit ]; then
+        fail "Baseline SHA must identify a unique commit: $baseline"
+    fi
+else
+    fail "Baseline must be a tag or commit SHA: $baseline"
 fi
-if ! git merge-base --is-ancestor "refs/tags/$baseline" HEAD; then
-    fail "Baseline tag is not an ancestor of HEAD: $baseline"
+if ! git merge-base --is-ancestor "$baseline_commit" HEAD; then
+    fail "Baseline is not an ancestor of HEAD: $baseline"
 fi
 if git show-ref --verify --quiet "refs/tags/release/$version"; then
     fail "Release tag already exists: release/$version"
@@ -40,7 +48,7 @@ for changelog in "${changelogs[@]}"; do
     dir=${changelog%/debian/changelog}
     echo "Preparing $changelog"
     (cd "$dir" && dch -v "$version" -D UNRELEASED -- "Changes since $baseline:")
-    git log --format=%s "refs/tags/$baseline..HEAD" -- "$dir" |
+    git log --format=%s "$baseline_commit..HEAD" -- "$dir" |
         while IFS= read -r subject; do
             (cd "$dir" && dch -a -- "$subject")
         done

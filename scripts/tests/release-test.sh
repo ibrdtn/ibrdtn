@@ -33,6 +33,7 @@ for i in "${!changelogs[@]}"; do
 done
 git add .
 git commit -qm "Initial release" -m "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
+baseline_sha=$(git rev-parse HEAD)
 git tag -a release/1.0.1 -m "Release 1.0.1"
 echo change > ibrcommon/change
 git add ibrcommon/change
@@ -48,12 +49,16 @@ expect_failure() {
     grep -F -- "$message" "$test_dir/output" >/dev/null
 }
 
-expect_failure "Baseline is not a tag" scripts/do-release.sh 1.1.0 release/missing
+expect_failure "Baseline must be a tag or commit SHA" scripts/do-release.sh 1.1.0 release/missing
+expect_failure "Baseline SHA must identify a unique commit" scripts/do-release.sh 1.1.0 ffffffffffffffffffffffffffffffffffffffff
+blob_sha=$(git rev-parse HEAD:ibrcommon/change)
+expect_failure "Baseline SHA must identify a unique commit" scripts/do-release.sh 1.1.0 "$blob_sha"
 git diff --exit-code --quiet
 orphan=$(printf 'Unrelated history\n\nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>\n' |
     git commit-tree 'HEAD^{tree}')
 git tag -a release/unrelated "$orphan" -m "Unrelated history"
 expect_failure "not an ancestor" scripts/do-release.sh 1.1.0 release/unrelated
+expect_failure "not an ancestor" scripts/do-release.sh 1.1.0 "$orphan"
 expect_failure "Release tag already exists" scripts/do-release.sh 1.0.1 release/1.0.1
 expect_failure "already has version" scripts/do-release.sh 1.0.0 release/1.0.1
 echo unrelated > unrelated
@@ -77,6 +82,18 @@ expect_failure "Simulated changelog failure" env PATH="$test_dir/failing-bin:$PA
 test "$(dpkg-parsechangelog --file ibrdtn/ibrdtn/debian/changelog -S Version)" = 1.0.1
 test -z "$(git tag -l release/1.1.0)"
 git restore --worktree ibrcommon/debian/changelog
+
+git tag -d release/1.0.1 >/dev/null
+scripts/do-release.sh 1.1.0 "$baseline_sha"
+grep -F -- "Changes since $baseline_sha:" ibrcommon/debian/changelog >/dev/null
+grep -F -- '--fix backslash \ and leading dash' ibrcommon/debian/changelog >/dev/null
+git restore --worktree -- "${changelogs[@]}"
+short_sha=${baseline_sha:0:8}
+scripts/do-release.sh 1.1.0 "$short_sha"
+grep -F -- "Changes since $short_sha:" ibrcommon/debian/changelog >/dev/null
+grep -F -- '--fix backslash \ and leading dash' ibrcommon/debian/changelog >/dev/null
+git restore --worktree -- "${changelogs[@]}"
+git tag -a release/1.0.1 "$baseline_sha" -m "Release 1.0.1"
 
 scripts/do-release.sh 1.1.0 release/1.0.1
 grep -F -- '--fix backslash \ and leading dash' ibrcommon/debian/changelog >/dev/null

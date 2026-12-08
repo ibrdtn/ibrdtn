@@ -6,16 +6,17 @@ and committer identity. Set DEBFULLNAME and DEBEMAIL if the changelog
 maintainer should differ from the environment defaults. Work from the
 repository root with a clean working tree and index.
 
-1. Choose a MAJOR.MINOR.PATCH release version and a baseline tag that is an
-   ancestor of HEAD. Check the tag's history rather than assuming the
-   numerically latest tag is on the current branch.
+1. Choose a MAJOR.MINOR.PATCH release version and a baseline tag or commit
+   SHA that is an ancestor of HEAD. An abbreviated SHA must be unambiguous.
+   Check the baseline's history rather than assuming the numerically latest
+   tag is on the current branch.
 
 2. Before preparing the changelogs, review and commit any applicable version
    updates to the files listed below.
 
 3. Generate the four package changelogs:
 
-   scripts/do-release.sh RELEASE_VERSION BASE_TAG
+   scripts/do-release.sh RELEASE_VERSION BASE_TAG_OR_COMMIT
 
    The version must be newer than each released changelog version; an existing
    UNRELEASED development version may also be reused. Review and edit the
