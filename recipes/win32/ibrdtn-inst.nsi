@@ -14,8 +14,8 @@
 ;General
 
 !define APP_NAME "IBR-DTN"
-!define VERSION "1.0.1"
-!define DLL_VERSION "1-0-1"
+!define VERSION "1.1.0"
+!define DLL_VERSION "1-1-0"
 !define MUI_ICON ibrdtn.ico
 !define MUI_UNICON ibrdtn.ico
 !define SERVICE_NAME "${APP_NAME}"

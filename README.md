@@ -15,6 +15,35 @@ a specific class.
 
  * [Installation Instructions and Documentation](https://github.com/ibrdtn/ibrdtn/wiki)
 
+## Development container ##
+
+The development container includes the Linux build, test, and Debian packaging
+dependencies available from Debian. To build and test the suite as in CI:
+
+```sh
+cd ibrdtn
+./autogen.sh
+./configure --without-vmime --disable-dtndht --with-openssl --with-curl \
+  --with-sqlite --with-compression --with-xml --with-tls
+make -j2
+make -j2 check
+```
+
+The repository's `ibrcommon` and `ibrdtn` libraries are built from source.
+The daemon's Debian package also declares `dtndht-dev`, which is not included
+in the container; DTNDHT support is optional for source builds and requires a
+separately supplied library. Other optional libraries are listed in
+[ibrdtn/README](ibrdtn/README).
+
+Alternatively, run `scripts/linux-compile.sh` from the repository root to
+build and install the libraries and daemon into `linux-inst`. The script
+removes that directory before each build. It uses two parallel jobs by
+default; set `JOBS` to change this.
+
+## Preparing a release ##
+
+See the [release guide](docs/release-guide.txt).
+
 ## Features ##
 
  * Bundle Protocol (RFC 5050)

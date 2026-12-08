@@ -21,6 +21,9 @@ aclocal.m4
 stamp-h1
 version.inc
 depcomp
+compile
+test-driver
+configure~
 
 config.guess
 config.sub

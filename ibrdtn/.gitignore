@@ -21,6 +21,8 @@ aclocal.m4
 stamp-*
 version.inc
 depcomp
+compile
+test-driver
 
 config.guess
 config.sub
