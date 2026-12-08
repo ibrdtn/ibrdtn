@@ -35,6 +35,11 @@ in the container; DTNDHT support is optional for source builds and requires a
 separately supplied library. Other optional libraries are listed in
 [ibrdtn/README](ibrdtn/README).
 
+Alternatively, run `scripts/linux-compile.sh` from the repository root to
+build and install the libraries and daemon into `linux-inst`. The script
+removes that directory before each build. It uses two parallel jobs by
+default; set `JOBS` to change this.
+
 ## Features ##
 
  * Bundle Protocol (RFC 5050)

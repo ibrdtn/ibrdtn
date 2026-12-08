@@ -2,14 +2,16 @@
 #
 
 DESTDIR="$(pwd)/linux-inst"
+export PKG_CONFIG_PATH="${DESTDIR}/lib/pkgconfig${PKG_CONFIG_PATH:+:${PKG_CONFIG_PATH}}"
 
 # set defaults
 [ -z "${CLEAN}" ] && CLEAN=1
 [ -z "${STRIP}" ] && STRIP=1
 [ -z "${DEBUG}" ] && DEBUG=0
 [ -z "${PROFILE}" ] && PROFILE=0
+[ -z "${JOBS}" ] && JOBS=2
 
-CXXFLAGS=""
+export CXXFLAGS=""
 
 if [ ${DEBUG} -eq 1 ]; then
     CXXFLAGS+=" -ggdb -g3 -Wall"
@@ -21,15 +23,15 @@ if [ ${PROFILE} -eq 1 ]; then
 fi
 
 # clean destdir
-rm -rf ${DESTDIR}
+rm -rf "${DESTDIR}"
 
 cd ibrcommon
 if [ ${CLEAN} -eq 1 ]; then
     [ -f Makefile ] && make clean
     bash autogen.sh
-    ./configure --prefix=${DESTDIR} --with-openssl --with-lowpan
+    ./configure --prefix="${DESTDIR}" --with-openssl --with-lowpan
 fi
-make -j
+make -j"${JOBS}"
 make install
 cd ..
 
@@ -37,9 +39,9 @@ cd ibrdtn/ibrdtn
 if [ ${CLEAN} -eq 1 ]; then
     [ -f Makefile ] && make clean
     bash autogen.sh
-    ./configure --prefix=${DESTDIR} --with-dtnsec --with-compression
+    ./configure --prefix="${DESTDIR}" --with-compression
 fi
-make -j
+make -j"${JOBS}"
 make install
 cd ..
 
@@ -47,9 +49,9 @@ cd daemon
 if [ ${CLEAN} -eq 1 ]; then
     [ -f Makefile ] && make clean
     bash autogen.sh
-    ./configure --prefix=${DESTDIR} --with-curl --with-lowpan --with-sqlite --with-dtnsec --with-compression --with-tls --with-cppunit 
+    ./configure --prefix="${DESTDIR}" --with-curl --with-sqlite --with-tls
 fi
-make -j
+make -j"${JOBS}"
 make install
 cd ..
 cd ..
@@ -58,7 +60,7 @@ if [ ${STRIP} -eq 1 ]; then
 # strip binaries
 BINARIES="sbin/dtnd"
 for BINARY in ${BINARIES}; do
-    strip ${DESTDIR}/${BINARY}
+    strip "${DESTDIR}/${BINARY}"
 done
 fi
 
