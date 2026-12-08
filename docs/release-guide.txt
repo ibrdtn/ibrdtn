@@ -1,15 +1,40 @@
 Release Guide
 =============
 
-Enter the directories of each package and create a new
-changelog entry:
+Install devscripts (for dch), dpkg-dev, and Git, and configure the Git author
+and committer identity. Set DEBFULLNAME and DEBEMAIL if the changelog
+maintainer should differ from the environment defaults. Work from the
+repository root with a clean working tree and index.
 
-dch -v "0.10.1" -D stable "Next release"
+1. Choose a MAJOR.MINOR.PATCH release version and a baseline tag that is an
+   ancestor of HEAD. Check the tag's history rather than assuming the
+   numerically latest tag is on the current branch.
 
-Then edit the changelog to match the latest changes:
+2. Before preparing the changelogs, review and commit any applicable version
+   updates to the files listed below.
 
-git log release/<last-release>..HEAD -- <directory>
+3. Generate the four package changelogs:
 
+   scripts/do-release.sh RELEASE_VERSION BASE_TAG
+
+   The version must be newer than each released changelog version; an existing
+   UNRELEASED development version may also be reused. Review and edit the
+   generated entries and run the relevant build and tests. Leave the changelog
+   edits unstaged; no other uncommitted changes are allowed for finalization.
+
+4. Choose the next development version, greater than the release version, and
+   finalize:
+
+   scripts/finalize-release.sh NEXT_VERSION [DISTRIBUTION]
+
+   The distribution defaults to stable. This creates a release commit, an
+   annotated release/RELEASE_VERSION tag, and a development-version commit.
+   It does not push them or publish release artifacts. If a command fails,
+   inspect the working tree, commits, and tags before manually recovering; a
+   partially completed release is not automatically rolled back.
+
+Run bash scripts/tests/release-test.sh to test the workflow in a temporary
+Git repository using the same release tools.
 
 Update the recipes
 ==================

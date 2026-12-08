@@ -40,6 +40,10 @@ build and install the libraries and daemon into `linux-inst`. The script
 removes that directory before each build. It uses two parallel jobs by
 default; set `JOBS` to change this.
 
+## Preparing a release ##
+
+See the [release guide](docs/release-guide.txt).
+
 ## Features ##
 
  * Bundle Protocol (RFC 5050)

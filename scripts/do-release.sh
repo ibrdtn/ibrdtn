@@ -1,43 +1,49 @@
 #!/bin/bash
-#
 
-MAINDIR="ibrdtn/daemon"
-DIRS="ibrcommon ibrdtn/ibrdtn ibrdtn/daemon ibrdtn/tools"
-WORKSPACE=$(pwd)
+set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/release-common.sh"
 
-export EMAIL="morgenroth@ibr.cs.tu-bs.de"
-export NAME="Johannes Morgenroth"
-
-##############################################################################
-
-if [ ! -d "${MAINDIR}" ]; then
-    echo "Please execute the script in the root directory of the repository."
+if [ "$#" -ne 2 ]; then
+    echo "Usage: $0 RELEASE_VERSION BASE_TAG" >&2
     exit 1
 fi
 
-cd ${WORKSPACE}/${MAINDIR}
+version=$1
+baseline=$2
+check_repository
+check_tools
+check_version "$version"
 
-VERSION=`cat debian/changelog | head -n 1 | sed 's/[a-z\-]* (\(.*\)) .*$/\1/'`
+if [ -n "$(git status --porcelain --untracked-files=normal)" ]; then
+    fail "The working tree and index must be clean."
+fi
+if ! git rev-parse --verify --quiet "refs/tags/${baseline}^{commit}" >/dev/null; then
+    fail "Baseline is not a tag pointing to a commit: $baseline"
+fi
+if ! git merge-base --is-ancestor "refs/tags/$baseline" HEAD; then
+    fail "Baseline tag is not an ancestor of HEAD: $baseline"
+fi
+if git show-ref --verify --quiet "refs/tags/release/$version"; then
+    fail "Release tag already exists: release/$version"
+fi
 
-# ... and set it as default
-MAJOR=`echo ${VERSION} | sed 's/^\([0-9]*\).[0-9]*.[0-9]*$/\1/'`
-MINOR=`echo ${VERSION} | sed 's/^[0-9]*.\([0-9]*\).[0-9]*$/\1/'`
-MICRO=`echo ${VERSION} | sed 's/^[0-9]*.[0-9]*.\([0-9]*\)$/\1/'`
-
-let PREV_MINOR=${MINOR}-1
-let NEXT_MINOR=${MINOR}+1
-
-for DIR in ${DIRS}; do
-    cd ${WORKSPACE}/${DIR}
-
-    git log --oneline release/${MAJOR}.${PREV_MINOR}.${MICRO}..HEAD . | cut -d' ' -f2- \
-    | while read line; do
-        #escaped_line=$(echo -n ${line} | sed 's/-/\\-/g')
-        #escaped_line=$(echo -n ${escaped_line} | sed 's/\"/\\\"/g')
-        echo "Add[${DIR}]: $line"
-        dch -v "${MAJOR}.${NEXT_MINOR}.${MICRO}" -D UNRELEASED "$line"
-    done
+for changelog in "${changelogs[@]}"; do
+    current=$(dpkg-parsechangelog --file "$changelog" -S Version)
+    distribution=$(dpkg-parsechangelog --file "$changelog" -S Distribution)
+    if dpkg --compare-versions "$version" lt "$current" ||
+       { dpkg --compare-versions "$version" eq "$current" && [ "$distribution" != UNRELEASED ]; }; then
+        fail "$changelog already has version $current ($distribution)."
+    fi
 done
 
+for changelog in "${changelogs[@]}"; do
+    dir=${changelog%/debian/changelog}
+    echo "Preparing $changelog"
+    (cd "$dir" && dch -v "$version" -D UNRELEASED -- "Changes since $baseline:")
+    git log --format=%s "refs/tags/$baseline..HEAD" -- "$dir" |
+        while IFS= read -r subject; do
+            (cd "$dir" && dch -a -- "$subject")
+        done
+done
 
-
+echo "Review the changelogs before running scripts/finalize-release.sh."
