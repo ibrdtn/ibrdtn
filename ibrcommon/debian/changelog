@@ -1,3 +1,46 @@
+ibrcommon (1.1.0) stable; urgency=medium
+
+  * Fix linux-compile.sh and update documentation
+  * Fix queue
+  * tests: cover key iterator standard operations
+  * tests: discover CppUnit using pkg-config and fix link order
+  * make key_iterator a standard forward iterator
+  * build: select a compatible C++14 dialect by default
+  * ibrcommon/ssl/gcm: fix static build with openssl (#269)
+  * ssl: Fix compilation without deprecated OpenSSL 1.1 APIs
+  * added openssl 1.1 compatibility (#264)
+  * Making enable-debug to turn optimizations off (#244)
+  * Simpler initialization
+  * Using refcnt_ptr as suggested
+  * Fix for tcpstreamtest::baseTest hanging on select (#235)
+  * Specify TCP/UDP on socket creation
+  * Add bind-to-device option to multicast-/udpsocket
+  * Add trace data to git-ignore
+  * Add CompatLinkManager
+  * Resolving build errors for some platforms:
+  * Add missing namespace prefix (#230)
+  * Removing "using namespace std" (#227)
+  * Make string representation of vinterface clearer
+  * Improved support for 'any' interface
+  * Fix temporary strings causing getaddrinfo to fail
+  * Detect linux with __linux__ macro instead of
+    HAVE_FEATURES_H
+  * Use simplyfied POSIX method to get the basename
+  * Loopback address in unit-tests to IPv4
+  * Fix address binding
+  * Add key_iterator template
+  * Release semaphore on failed file open
+  * Extend descriptions for Debian packaging
+  * Remove library release version
+  * Separate GCOV flags
+  * Fix indentation
+  * Remove expendable thread state
+  * Remove unused Thread priority parameter
+  * Remove deprecated Thread::kill() method
+  * Fix wait() of ThreadsafeState class
+
+ -- Johannes Morgenroth <morgenroth@ibr.cs.tu-bs.de>  Tue, 08 Dec 2026 08:51:05 +0000
+
 ibrcommon (1.0.1) stable; urgency=medium
 
   * Add support for loading Bloom-filter structures of different sizes

@@ -1,3 +1,20 @@
+ibrdtn (1.1.0) stable; urgency=medium
+
+  * Fix linux-compile.sh and update documentation
+  * tests: discover CppUnit using pkg-config and fix link order
+  * build: select a compatible C++14 dialect by default
+  * Making enable-debug to turn optimizations off (#244)
+  * Removing "using namespace std" (#227)
+  * Fix: EID needs copy constructor since it maintains a pointer
+  * Always show the application part in IPN endpoint identifiers
+  * Loopback address in unit-tests to IPv4
+  * Extend descriptions for Debian packaging
+  * Remove library release version
+  * Separate GCOV flags
+  * Add match() method to EID
+
+ -- Johannes Morgenroth <morgenroth@ibr.cs.tu-bs.de>  Tue, 08 Dec 2026 08:51:05 +0000
+
 ibrdtn (1.0.1) stable; urgency=medium
 
   * Version increased to be inline with other packages

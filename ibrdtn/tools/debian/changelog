@@ -1,3 +1,30 @@
+ibrdtn-tools (1.1.0) stable; urgency=medium
+
+  * tests: discover CppUnit using pkg-config and fix link order
+  * build: select a compatible C++14 dialect by default
+  * Add -U option to dtntracepath (#250)
+  * Making enable-debug to turn optimizations off (#244)
+  * Revert changes towards C++11 (#240)
+  * change tffs include path
+  * Replacing raw pointers with std::vector
+  * Resolving build errors for some platforms:
+  * Removing "using namespace std" (#227)
+  * dtnping: change delay parameter from integer to double
+  * dtnping: Enabled the option to interrupt dtnping
+  * dtninbox: Fixed malfunction of the argument --quiet
+  * dtnconvert: Prints help only once
+  * Remove template leftovers
+  * Add subdir-objects to Makefile.am
+  * Fix indentation in dtntunnel
+  * Add missing space in dtntunnel logging
+  * Initial bash completion for all tools
+  * Add libdaemon as dependency to debian packaging
+  * Use environment variables and stdin for commands triggered by
+    dtntrigger
+  * Remove deprecated includes
+
+ -- Johannes Morgenroth <morgenroth@ibr.cs.tu-bs.de>  Tue, 08 Dec 2026 08:51:05 +0000
+
 ibrdtn-tools (1.0.1) stable; urgency=medium
 
   * Version increased to be inline with other packages

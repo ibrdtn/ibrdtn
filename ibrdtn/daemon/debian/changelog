@@ -1,3 +1,74 @@
+ibrdtnd (1.1.0) stable; urgency=medium
+
+  * tests: discover CppUnit using pkg-config and fix link order
+  * build: select a compatible C++14 dialect by default
+  * SecurityCertificateManager: fix build with OpenSSL 4.0.0 (#287)
+  * Added openssl compatibility (#265)
+  * SecurityCertificateManager.cpp: include cstring (#267)
+  * Making enable-debug to turn optimizations off (#244)
+  * Fixing DatagramClTest::queueTest test (#239)
+  * Fixing segfault on delete in DatagramConvergenceLayer (#238)
+  * Add dtndht compiler flags to testsuite
+  * IPNDAgent: Multicast binding refactored
+  * IPNDAgent: Remove special block for win32
+  * Add missing namespace prefix
+  * Adding missing virtual destructors
+  * Resolving build errors for some platforms:
+  * Removing "using namespace std" (#227)
+  * Remove registered DiscoBeaconHandler from default providers
+  * Make logging of IPNDAgent more clear
+  * Make interface definitions optional
+  * Maintain explicit list for any-interface discovery items
+  * Show "add interface" message of IPNDAgent only once per interface
+  * Bind TCP CL correctly if binding to 'any' interface
+  * Prevent double multicast join with different protocol families
+  * changed injection of merged bundles to be treated as non-local
+  * Extended EventConnection by purge and expired event
+  * Increased API version to 1.0.1
+  * Added new options to ExtendedApi
+  * Return bundle ID after bundle is sent via plain-text API
+  * Show parsed local node instead of the string
+  * Forward non-singleton bundles even if forwarding is disabled
+  * Accept non-singleton bundles even if forwarding is disabled
+  * Differ between foreign and local block-size limit
+  * Optimize routing decisions using limitations
+  * Add RoutingLimitations
+  * Reject non-singleton bundles if configured
+  * Add configuration option to reject non-singleton bundles
+  * Add uninitialized variable to init list
+  * Add parameter to accept singleton bundles only
+  * Fixed typo in comment
+  * Split backroute check in PRoPHET
+  * Check backroute if the bundle is NOT a singleton
+  * PRoPHET broadcast routing optimization
+  * Add option for push routing notifications
+  * Only push routing updates on new routes
+  * Add iterator to DeliveryPredictabilityMap
+  * Use a hashCode to determine if push is required
+  * Add hashCode to DeliveryPredictabilityMap
+  * Fix wrong debug text
+  * Add some code comments
+  * Handle eventTransferSlotChanged
+  * Reduce how often multi-hop routing is triggered
+  * Add peer to exception NoMoreTransfersAvailable
+  * Add eventTransferSlotChanged to routing extensions
+  * Stop local bundles from triggering routing extensions
+  * Set default PRoPHET exchange timeout to 10 minutes
+  * Release semaphore on failed file open
+  * Optimize get() in MemoryBundleStorage
+  * Extend descriptions for Debian packaging
+  * Separate GCOV flags
+  * Add missing lock for the retransmission set
+  * Delete bundles if processing fails
+  * Raise BundleEvent 'received' on every received bundle
+  * BundleReceivedEvent removed
+  * Disable security checks if the daemon was compiled without
+    BSP support
+  * Select bundles for delivery using regular expressions
+  * Use reference of endpoint list instead of copy
+
+ -- Johannes Morgenroth <morgenroth@ibr.cs.tu-bs.de>  Tue, 08 Dec 2026 08:51:05 +0000
+
 ibrdtnd (1.0.1) stable; urgency=medium
 
   * Fix user and file permissions in logrotate configuration file
